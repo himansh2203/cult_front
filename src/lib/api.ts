@@ -172,3 +172,16 @@ export type PublicMembershipPlan = {
 export function loadPublicPlans() {
   return apiFetch<PublicMembershipPlan[]>('/api/v1/public/plans', { cache: 'no-store' })
 }
+
+export type PublicClassSession = {
+  id: string
+  title: string
+  coach: string
+  time: string
+  duration: number
+  intensity: string
+}
+
+export function loadPublicSessions() {
+  return apiFetch<PublicClassSession[]>('/api/v1/public/sessions', { cache: 'no-store' })
+}

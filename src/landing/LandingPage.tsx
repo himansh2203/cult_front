@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'mot
 import { ArrowRight, ArrowUpRight, Check, Clock, Dumbbell, Flame, HeartPulse, MapPin, Phone, Quote, ShieldCheck, Sparkles, Star, Timer, Trophy, Zap } from 'lucide-react'
 import { FaFacebookF, FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa6'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { loadPublicPlans, submitQuery, type PublicMembershipPlan } from '../lib/api'
+import { loadPublicPlans, loadPublicSessions, submitQuery, type PublicClassSession, type PublicMembershipPlan } from '../lib/api'
 import { inr } from '../lib/format'
 import { Counter, Magnetic, Reveal, SplitHeading, TiltCard, useSpotlight } from '../components/ui/Effects'
 import { Scene3D } from '../components/three/Scene3D'
@@ -23,14 +23,6 @@ const pillars = [
   { icon: Zap, title: 'Frictionless entry', body: 'Fingerprint at the turnstile, attendance logged, membership verified — in under a second.' },
   { icon: ShieldCheck, title: 'Strict, fair access', body: 'Expired, suspended or unknown fingerprints are denied with a clear reason and full audit trail.' },
   { icon: HeartPulse, title: 'Coaching that compounds', body: 'Assessments, progress reviews and trainer touchpoints are tied to every visit you make.' },
-]
-
-const schedule = [
-  { time: '05:30', title: 'Strength Lab', coach: 'Coach Arjun', intensity: 'Heavy', hour: 5, length: 75 },
-  { time: '07:00', title: 'Metcon Burn', coach: 'Coach Riya', intensity: 'High', hour: 7, length: 50 },
-  { time: '12:30', title: 'Lunch Express', coach: 'Coach Zoya', intensity: 'Moderate', hour: 12, length: 40 },
-  { time: '18:30', title: 'Hypertrophy Club', coach: 'Coach Kabir', intensity: 'Focused', hour: 18, length: 70 },
-  { time: '20:00', title: 'Fight Conditioning', coach: 'Coach Imran', intensity: 'High', hour: 20, length: 60 },
 ]
 
 const gallery = [
@@ -88,6 +80,10 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
   const [plansLoading, setPlansLoading] = useState(true)
   const [plansError, setPlansError] = useState('')
   const [plansRequest, setPlansRequest] = useState(0)
+  const [sessions, setSessions] = useState<PublicClassSession[]>([])
+  const [sessionsLoading, setSessionsLoading] = useState(true)
+  const [sessionsError, setSessionsError] = useState('')
+  const [sessionsRequest, setSessionsRequest] = useState(0)
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 })
   const spotlight = useSpotlight<HTMLElement>()
@@ -113,6 +109,23 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
   }, [plansRequest])
 
   useEffect(() => {
+    let cancelled = false
+    loadPublicSessions()
+      .then((availableSessions) => {
+        if (!cancelled) setSessions(availableSessions)
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setSessions([])
+        setSessionsError(error instanceof Error ? error.message : 'Class sessions could not be loaded.')
+      })
+      .finally(() => {
+        if (!cancelled) setSessionsLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [sessionsRequest])
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -128,6 +141,12 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
     setPlansLoading(true)
     setPlansError('')
     setPlansRequest((request) => request + 1)
+  }
+
+  const reloadSessions = () => {
+    setSessionsLoading(true)
+    setSessionsError('')
+    setSessionsRequest((request) => request + 1)
   }
 
   const close = () => setMenuOpen(false)
@@ -157,7 +176,7 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
         </div>
       </nav>
 
-      <Hero onOpenAdmin={onOpenAdmin} />
+      <Hero onOpenAdmin={onOpenAdmin} sessions={sessions} />
 
       <div className="lp-marquee" aria-label="Club highlights">
         <div className="lp-marquee-track">
@@ -188,7 +207,7 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
         </div>
       </section>
 
-      <Schedule />
+      <Schedule sessions={sessions} loading={sessionsLoading} error={sessionsError} onRetry={reloadSessions} />
 
       <section className="lp-section" aria-label="Inside the club">
         <div className="lp-heading">
@@ -327,12 +346,14 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
   )
 }
 
-function Hero({ onOpenAdmin }: { onOpenAdmin: () => void }) {
+function Hero({ onOpenAdmin, sessions }: { onOpenAdmin: () => void; sessions: PublicClassSession[] }) {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const sceneY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
   const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%'])
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0])
+  const currentTime = new Date().toTimeString().slice(0, 5)
+  const nextSession = sessions.find((session) => session.time >= currentTime) ?? sessions[0]
 
   return (
     <section className="lp-hero" id="home" ref={ref}>
@@ -364,7 +385,7 @@ function Hero({ onOpenAdmin }: { onOpenAdmin: () => void }) {
           <span><Zap size={14} /> Biometric entry</span><strong>0.8s check-in</strong>
         </motion.div>
         <motion.div className="lp-float b" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2 }}>
-          <span><Flame size={14} /> Tonight 18:30</span><strong>Hypertrophy Club</strong>
+          <span><Flame size={14} /> {nextSession ? `Next class ${nextSession.time}` : 'Class schedule'}</span><strong>{nextSession?.title ?? "Explore today's classes"}</strong>
         </motion.div>
         <motion.div className="lp-float c" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4 }}>
           <span><ShieldCheck size={14} /> Access verified</span><strong>Rahul K. · Gold</strong>
@@ -375,8 +396,9 @@ function Hero({ onOpenAdmin }: { onOpenAdmin: () => void }) {
   )
 }
 
-function Schedule() {
-  const hour = new Date().getHours()
+function Schedule({ sessions, loading, error, onRetry }: { sessions: PublicClassSession[]; loading: boolean; error: string; onRetry: () => void }) {
+  const now = new Date()
+  const currentMinutes = now.getHours() * 60 + now.getMinutes()
   return (
     <section className="lp-section" id="schedule">
       <div className="lp-heading">
@@ -384,22 +406,32 @@ function Schedule() {
         <SplitHeading text="Sessions that make the floor feel alive." />
       </div>
       <div className="lp-schedule">
-        {schedule.map((item, index) => {
-          const live = hour === item.hour
-          const done = hour > item.hour
-          return (
-            <Reveal key={item.title} delay={index * 0.07}>
-              <article className={`lp-class ${live ? 'live' : ''} ${done ? 'done' : ''}`}>
-                <time>{item.time}</time>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.coach} · <Timer size={13} /> {item.length} min</p>
-                </div>
-                <span className="lp-class-tag">{live ? 'Live now' : item.intensity}</span>
-              </article>
-            </Reveal>
-          )
-        })}
+        {loading
+          ? <p className="lp-plan-state" role="status">Loading class sessions…</p>
+          : error
+            ? <div className="lp-plan-state" role="alert">
+              <p>Class sessions could not be loaded: {error}</p>
+              <button type="button" className="lp-btn ghost" onClick={onRetry}>Try again</button>
+            </div>
+            : sessions.length === 0
+              ? <p className="lp-plan-state" role="status">No classes are scheduled right now. Please check back soon.</p>
+              : sessions.map((item, index) => {
+                const startMinutes = Number(item.time.slice(0, 2)) * 60 + Number(item.time.slice(3, 5))
+                const live = currentMinutes >= startMinutes && currentMinutes < startMinutes + item.duration
+                const done = currentMinutes >= startMinutes + item.duration
+                return (
+                  <Reveal key={item.id} delay={index * 0.07}>
+                    <article className={`lp-class ${live ? 'live' : ''} ${done ? 'done' : ''}`}>
+                      <time>{item.time}</time>
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>{item.coach} · <Timer size={13} /> {item.duration} min</p>
+                      </div>
+                      <span className="lp-class-tag">{live ? 'Live now' : item.intensity}</span>
+                    </article>
+                  </Reveal>
+                )
+              })}
       </div>
     </section>
   )

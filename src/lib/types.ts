@@ -3,6 +3,7 @@ export type ResourceKey =
   | 'memberships'
   | 'payments'
   | 'attendance'
+  | 'sessions'
   | 'biometrics'
   | 'devices'
   | 'gates'
