@@ -1,10 +1,54 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Grid, Html, OrbitControls, RoundedBox } from '@react-three/drei'
-import { useRef } from 'react'
+import { Billboard, Grid, OrbitControls, RoundedBox } from '@react-three/drei'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 export type TwinZone = { name: string; occupancy: number; capacity: number; position: [number, number]; size: [number, number] }
 export type TwinPulse = { id: string; result: 'GRANTED' | 'DENIED' } | null
+
+function TwinLabel({ position, title, detail, accent = false }: { position: [number, number, number]; title: string; detail?: string; accent?: boolean }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 144
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Could not create the floor label canvas')
+
+    context.fillStyle = 'rgba(9, 12, 8, 0.92)'
+    context.strokeStyle = accent ? 'rgba(215, 255, 95, 0.72)' : 'rgba(215, 255, 95, 0.28)'
+    context.lineWidth = 4
+    context.beginPath()
+    context.roundRect(8, 8, 496, 128, 22)
+    context.fill()
+    context.stroke()
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.font = '700 42px system-ui, sans-serif'
+    context.fillStyle = accent ? '#d7ff5f' : '#e8eee1'
+    context.fillText(title, 256, detail ? 48 : 72, 460)
+
+    if (detail) {
+      context.font = '600 30px ui-monospace, monospace'
+      context.fillStyle = '#d7ff5f'
+      context.fillText(detail, 256, 100, 460)
+    }
+
+    const labelTexture = new THREE.CanvasTexture(canvas)
+    labelTexture.colorSpace = THREE.SRGBColorSpace
+    return labelTexture
+  }, [accent, detail, title])
+
+  useEffect(() => () => texture.dispose(), [texture])
+
+  return (
+    <Billboard position={position}>
+      <mesh>
+        <planeGeometry args={[detail ? 1.8 : 1.55, 0.48]} />
+        <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+    </Billboard>
+  )
+}
 
 function Zone({ zone }: { zone: TwinZone }) {
   const pillar = useRef<THREE.Mesh>(null)
@@ -31,12 +75,7 @@ function Zone({ zone }: { zone: TwinZone }) {
         <boxGeometry args={[0.38, 1, 0.38]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} toneMapped={false} transparent opacity={0.92} />
       </mesh>
-      <Html position={[0, height + 0.45, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
-        <div className="twin-label">
-          <strong>{zone.name}</strong>
-          <span>{zone.occupancy}/{zone.capacity}</span>
-        </div>
-      </Html>
+      <TwinLabel position={[0, height + 0.45, 0]} title={zone.name} detail={`${zone.occupancy}/${zone.capacity}`} />
     </group>
   )
 }
@@ -71,9 +110,7 @@ function GateArch({ pulse }: { pulse: TwinPulse }) {
         <boxGeometry args={[1.55, 0.1, 0.14]} />
         <meshStandardMaterial ref={light} color="#d7ff5f" emissive="#d7ff5f" emissiveIntensity={0.6} toneMapped={false} />
       </mesh>
-      <Html position={[0, 1.65, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
-        <div className="twin-label twin-gate">Main gate</div>
-      </Html>
+      <TwinLabel position={[0, 1.65, 0]} title="Main gate" accent />
     </group>
   )
 }

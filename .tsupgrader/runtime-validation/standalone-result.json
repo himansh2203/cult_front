@@ -1,0 +1,125 @@
+{
+  "planHash": "4e1096e0adc6e467bf825e4504333ec2d3eaa485801904906cb4e8a8fd49575f",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-28T11:06:48.3149945Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "frontend-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "$ tsc -b \u0026\u0026 vite build\r\n\u001B[36mvite v8.3.0 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 2914 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                                  1.28 kB \u2502 gzip:   0.58 kB\r\ndist/assets/index-PnQ7ndn7.css                   4.31 kB \u2502 gzip:   1.82 kB\r\ndist/assets/LandingPage-CV4Z9gE5.css            23.08 kB \u2502 gzip:   5.56 kB\r\ndist/assets/admin-BU-hLSlV.css                  35.46 kB \u2502 gzip:   7.37 kB\r\ndist/assets/constants-BKfkNw_R.js                0.27 kB \u2502 gzip:   0.21 kB\r\ndist/assets/shield-check-BLyd7NU4.js             0.35 kB \u2502 gzip:   0.27 kB\r\ndist/assets/admin-CtVcZlp8.js                    0.47 kB \u2502 gzip:   0.31 kB\r\ndist/assets/Float-DfKdxKgV.js                    0.80 kB \u2502 gzip:   0.48 kB\r\ndist/assets/loaders-BCOZiaFh.js                  1.58 kB \u2502 gzip:   0.79 kB\r\ndist/assets/BiometricScene-DIdMn1Gu.js           2.36 kB \u2502 gzip:   1.07 kB\r\ndist/assets/AdminLogin-B5llpCBC.js               4.53 kB \u2502 gzip:   1.98 kB\r\ndist/assets/jsx-runtime-D3jfb0Ew.js              8.90 kB \u2502 gzip:   3.38 kB\r\ndist/assets/ClubTwin-BkQVQt8K.js                25.27 kB \u2502 gzip:   8.19 kB\r\ndist/assets/Effects-DCnRskvt.js                 26.83 kB \u2502 gzip:  10.29 kB\r\ndist/assets/LandingPage-CKIbqTnn.js             39.10 kB \u2502 gzip:  14.12 kB\r\ndist/assets/HeroScene-BIC20x2S.js               60.80 kB \u2502 gzip:  21.14 kB\r\ndist/assets/AdminApp-2KFCNv1f.js               125.17 kB \u2502 gzip:  37.68 kB\r\ndist/assets/preload-helper-DNLHtVgs.js         138.81 kB \u2502 gzip:  46.70 kB\r\ndist/assets/index-TaNG29Li.js                  238.26 kB \u2502 gzip:  75.82 kB\r\ndist/assets/react-three-fiber.esm-Dzq_gNBC.js  922.04 kB \u2502 gzip: 243.95 kB\r\n\r\n\u001B[32m\u2713 built in 5.73s\u001B[39m\r\n",
+        "durationMs": 46456
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "$ node --experimental-strip-types --test\r\n\u2714 CSV export escapes formulas and quotes cells (15.8374ms)\r\n\u2714 seededRandom produces repeatable sequences (13.1152ms)\r\n\u2714 statusTone classifies active and suspended records (1.8996ms)\r\n\u2139 tests 3\r\n\u2139 suites 0\r\n\u2139 pass 3\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 1252.072\r\n",
+        "durationMs": 5141,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "frontend-lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "$ oxlint\r\nsrc/components/ui/Charts.tsx:99:7: warning react(immutability): Cannot reassign variable after render completes help: Reassigning \u0060offset\u0060 after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead\r\nsrc/components/three/Scene3D.tsx:34:14: warning react(static-components): Cannot create components during render help: Components created during render will reset their state each time they are created. Declare components outside of render\r\nsrc/components/three/Scene3D.tsx:27:29: warning react(use-memo): Expected the first argument to be an inline function expression help: Pass an inline function expression as the first argument\r\nsrc/lib/store.tsx:48:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/lib/store.tsx:268:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/lib/store.tsx:87:10: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/admin/CommandPalette.tsx:22:7: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/admin/CommandPalette.tsx:28:19: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/components/three/HeroScene.tsx:95:28: warning react(purity): Cannot call impure function during render help: \u0060Math.random\u0060 is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders\r\nsrc/components/three/HeroScene.tsx:96:21: warning react(purity): Cannot call impure function during render help: \u0060Math.random\u0060 is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders\r\nsrc/components/three/HeroScene.tsx:97:33: warning react(purity): Cannot call impure function during render help: \u0060Math.random\u0060 is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders\r\nsrc/components/three/HeroScene.tsx:99:45: warning react(purity): Cannot call impure function during render help: \u0060Math.random\u0060 is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders\r\nsrc/components/ui/Toast.tsx:66:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/App.tsx:46:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during \n\u2026[truncated]",
+        "durationMs": 3590
+      },
+      {
+        "name": "frontend-home-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0, viewport-fit=cover\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#07090a\u0022 /\u003E\r\n    \u003Cmeta name=\u0022description\u0022 content=\u0022Cult Fitness \u2014 premium strength club with certified coaches, flexible memberships and sub-second biometric entry.\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:title\u0022 content=\u0022Cult Fitness \u2014 Train like it matters\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:description\u0022 content=\u0022High-performance floors, certified coaches and biometric access.\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://images.unsplash.com\u0022 /\u003E\r\n    \u003Ctitle\u003ECult Fitness Club\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n",
+        "durationMs": 129
+      }
+    ],
+    "executions": [
+      {
+        "source": "frontend-build",
+        "resolvedExecutable": "C:\\Users\\HP\\AppData\\Roaming\\npm\\pnpm.CMD",
+        "args": [
+          "build"
+        ],
+        "cwd": "D:\\cult_filtenes\\cult_front",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Users\\HP\\AppData\\Roaming\\npm\\pnpm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\cult_filtenes\\cult_front",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "frontend-lint",
+        "resolvedExecutable": "C:\\Users\\HP\\AppData\\Roaming\\npm\\pnpm.CMD",
+        "args": [
+          "lint"
+        ],
+        "cwd": "D:\\cult_filtenes\\cult_front",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "frontend-home-serves",
+        "resolvedExecutable": "C:\\Users\\HP\\AppData\\Roaming\\npm\\pnpm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "localhost",
+          "--port",
+          "5174",
+          "--strictPort"
+        ],
+        "cwd": "D:\\cult_filtenes\\cult_front",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

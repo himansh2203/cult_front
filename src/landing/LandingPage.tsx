@@ -2,9 +2,8 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'mot
 import { ArrowRight, ArrowUpRight, Check, Clock, Dumbbell, Flame, HeartPulse, MapPin, Phone, Quote, ShieldCheck, Sparkles, Star, Timer, Trophy, Zap } from 'lucide-react'
 import { FaFacebookF, FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa6'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { submitQuery } from '../lib/api'
+import { loadPublicPlans, submitQuery, type PublicMembershipPlan } from '../lib/api'
 import { inr } from '../lib/format'
-import { planCatalog } from '../lib/seed'
 import { Counter, Magnetic, Reveal, SplitHeading, TiltCard, useSpotlight } from '../components/ui/Effects'
 import { Scene3D } from '../components/three/Scene3D'
 import { loadBiometricScene, loadHeroScene } from '../components/three/loaders'
@@ -63,7 +62,7 @@ const testimonials = [
 const faqs = [
   { q: 'How does fingerprint entry work?', a: 'During onboarding we enrol your fingerprint on our secure reader. Only an encrypted template ID is stored — never an image of your finger. At the gate, the edge system checks your membership in real time and opens the turnstile.' },
   { q: 'What if the internet goes down?', a: 'Our local edge agent keeps an encrypted cache of active members, so entry keeps working offline and every event syncs to the cloud the moment we reconnect.' },
-  { q: 'Can I freeze or upgrade my plan?', a: 'Yes. Upgrades are pro-rated instantly at the front desk, and Transformation 90 / Annual Black members can freeze for up to 30 days per year.' },
+  { q: 'Can I change or freeze my plan?', a: 'Contact reception to discuss upgrades or freezes. Availability and terms depend on your active membership.' },
   { q: 'Do you offer a trial?', a: 'Book a tour with the form below and we will set you up with a guided trial session and a free movement assessment.' },
 ]
 
@@ -84,10 +83,34 @@ const socials = [
 export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [selectedPlan, setSelectedPlan] = useState(planCatalog[1]!.name)
+  const [plans, setPlans] = useState<PublicMembershipPlan[]>([])
+  const [selectedPlan, setSelectedPlan] = useState('General enquiry')
+  const [plansLoading, setPlansLoading] = useState(true)
+  const [plansError, setPlansError] = useState('')
+  const [plansRequest, setPlansRequest] = useState(0)
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 })
   const spotlight = useSpotlight<HTMLElement>()
+
+  useEffect(() => {
+    let cancelled = false
+    loadPublicPlans()
+      .then((availablePlans) => {
+        if (cancelled) return
+        setPlans(availablePlans)
+        setSelectedPlan((current) => availablePlans.some((plan) => plan.name === current) ? current : availablePlans[0]?.name ?? 'General enquiry')
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setPlans([])
+        setSelectedPlan('General enquiry')
+        setPlansError(error instanceof Error ? error.message : 'Membership plans could not be loaded.')
+      })
+      .finally(() => {
+        if (!cancelled) setPlansLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [plansRequest])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -101,7 +124,17 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
   }
 
+  const reloadPlans = () => {
+    setPlansLoading(true)
+    setPlansError('')
+    setPlansRequest((request) => request + 1)
+  }
+
   const close = () => setMenuOpen(false)
+  const lowestMonthlyPlan = useMemo(
+    () => plans.reduce<PublicMembershipPlan | null>((best, plan) => !best || plan.price / plan.days < best.price / best.days ? plan : best, null),
+    [plans],
+  )
 
   return (
     <main className="lp" ref={spotlight}>
@@ -185,33 +218,43 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
         </div>
       </section>
 
-      <PlanFinder onChoose={choosePlan} />
+      <PlanFinder plans={plans} loading={plansLoading} onChoose={choosePlan} />
 
       <section className="lp-section" id="plans">
         <div className="lp-heading">
           <p className="lp-kicker">Memberships</p>
           <SplitHeading text="Pick the commitment. We handle the rest." />
         </div>
-        <div className="lp-plans">
-          {planCatalog.map((plan, index) => {
-            const featured = plan.name === 'Transformation 90'
-            return (
-              <Reveal key={plan.name} delay={index * 0.08}>
-                <TiltCard className={`lp-plan ${featured ? 'featured' : ''}`} intensity={8}>
-                  {featured && <span className="lp-plan-badge">Most popular</span>}
-                  <h3>{plan.name}</h3>
-                  <div className="lp-plan-price"><strong>{inr(plan.price)}</strong><span>/ {plan.days} days</span></div>
-                  <p className="lp-plan-effective">≈ {inr(Math.round((plan.price / plan.days) * 30))} per month</p>
-                  <ul>
-                    {plan.perks.split(', ').map((perk) => <li key={perk}><Check size={15} /> {perk}</li>)}
-                    <li><Check size={15} /> Access {plan.window}</li>
-                  </ul>
-                  <button type="button" className={featured ? 'lp-btn primary' : 'lp-btn ghost'} onClick={() => choosePlan(plan.name)}>Enquire now <ArrowRight size={16} /></button>
-                </TiltCard>
-              </Reveal>
-            )
-          })}
-        </div>
+        {plansLoading
+          ? <p className="lp-plan-state" role="status">Loading membership plans…</p>
+          : plansError
+            ? <div className="lp-plan-state" role="alert">
+              <p>Membership plans could not be loaded: {plansError}</p>
+              <button type="button" className="lp-btn ghost" onClick={reloadPlans}>Try again</button>
+            </div>
+            : plans.length === 0
+              ? <p className="lp-plan-state" role="status">No active plans are available right now. Send us an enquiry and we’ll help you choose.</p>
+              : <div className="lp-plans">
+                {plans.map((plan, index) => {
+                  const featured = plan.id === lowestMonthlyPlan?.id
+                  const perks = plan.perks.split(',').map((perk) => perk.trim()).filter(Boolean)
+                  return (
+                    <Reveal key={plan.id} delay={index * 0.08}>
+                      <TiltCard className={`lp-plan ${featured ? 'featured' : ''}`} intensity={8}>
+                        {featured && <span className="lp-plan-badge">Lowest monthly</span>}
+                        <h3>{plan.name}</h3>
+                        <div className="lp-plan-price"><strong>{inr(plan.price)}</strong><span>/ {plan.days} days</span></div>
+                        <p className="lp-plan-effective">≈ {inr(Math.round((plan.price / plan.days) * 30))} per month</p>
+                        <ul>
+                          {perks.map((perk) => <li key={perk}><Check size={15} /> {perk}</li>)}
+                          <li><Check size={15} /> Access {plan.window}</li>
+                        </ul>
+                        <button type="button" className={featured ? 'lp-btn primary' : 'lp-btn ghost'} onClick={() => choosePlan(plan.name)}>Enquire now <ArrowRight size={16} /></button>
+                      </TiltCard>
+                    </Reveal>
+                  )
+                })}
+              </div>}
       </section>
 
       <AccessDemo />
@@ -255,7 +298,7 @@ export default function LandingPage({ onOpenAdmin }: { onOpenAdmin: () => void }
             <span><MapPin size={15} /> Main Branch, City Centre</span>
           </div>
         </div>
-        <QueryForm plan={selectedPlan} onPlanChange={setSelectedPlan} />
+        <QueryForm plans={plans} plan={selectedPlan} onPlanChange={setSelectedPlan} />
       </section>
 
       <footer className="lp-footer">
@@ -362,17 +405,26 @@ function Schedule() {
   )
 }
 
-function PlanFinder({ onChoose }: { onChoose: (plan: string) => void }) {
+function PlanFinder({ plans, loading, onChoose }: { plans: PublicMembershipPlan[]; loading: boolean; onChoose: (plan: string) => void }) {
   const [goal, setGoal] = useState<(typeof goals)[number]['id']>('strength')
   const [days, setDays] = useState(4)
   const [offPeak, setOffPeak] = useState(false)
 
   const recommendation = useMemo(() => {
-    if (offPeak && days <= 4 && goal !== 'compete') return planCatalog[0]!
-    if (goal === 'compete' || days >= 6) return planCatalog[3]!
-    if (goal === 'fatloss' || goal === 'strength') return planCatalog[2]!
-    return planCatalog[1]!
-  }, [goal, days, offPeak])
+    if (plans.length === 0) return null
+    const byPrice = [...plans].sort((a, b) => a.price - b.price)
+    if (offPeak && days <= 4 && goal !== 'compete') {
+      const offPeakPlan = plans.find((plan) => /off.?peak|06:00\s*-\s*16:00/i.test(`${plan.window} ${plan.perks}`))
+      if (offPeakPlan) return offPeakPlan
+    }
+    if (goal === 'compete' || days >= 6) {
+      return [...plans].sort((a, b) => b.days - a.days || a.price - b.price)[0]!
+    }
+    if (goal === 'fatloss' || goal === 'strength') {
+      return [...plans].sort((a, b) => Math.abs(a.days - 90) - Math.abs(b.days - 90) || a.price - b.price)[0]!
+    }
+    return byPrice[0]!
+  }, [plans, goal, days, offPeak])
 
   return (
     <section className="lp-section lp-finder" aria-label="Plan finder">
@@ -404,18 +456,32 @@ function PlanFinder({ onChoose }: { onChoose: (plan: string) => void }) {
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key={recommendation.name}
+            key={recommendation?.id ?? 'no-plan'}
             className="lp-finder-result"
             initial={{ opacity: 0, rotateY: -25, scale: 0.94 }}
             animate={{ opacity: 1, rotateY: 0, scale: 1 }}
             exit={{ opacity: 0, rotateY: 25, scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 200, damping: 22 }}
           >
-            <span className="lp-kicker">Your match</span>
-            <h3>{recommendation.name}</h3>
-            <strong>{inr(recommendation.price)} <small>/ {recommendation.days} days</small></strong>
-            <p>{recommendation.perks}</p>
-            <button type="button" className="lp-btn primary" onClick={() => onChoose(recommendation.name)}>Claim this plan <ArrowRight size={16} /></button>
+            {loading
+              ? <>
+                <span className="lp-kicker">Memberships</span>
+                <h3>Loading active plans…</h3>
+                <p>Fetching the latest options from the club.</p>
+              </>
+              : recommendation
+              ? <>
+                <span className="lp-kicker">Your match</span>
+                <h3>{recommendation.name}</h3>
+                <strong>{inr(recommendation.price)} <small>/ {recommendation.days} days</small></strong>
+                <p>{recommendation.perks}</p>
+                <button type="button" className="lp-btn primary" onClick={() => onChoose(recommendation.name)}>Claim this plan <ArrowRight size={16} /></button>
+              </>
+              : <>
+                <span className="lp-kicker">Your match</span>
+                <h3>No active plans yet</h3>
+                <p>Send us an enquiry and our team will help you find the right membership.</p>
+              </>}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -505,7 +571,7 @@ function Faq() {
 
 type SubmitState = 'idle' | 'submitting' | 'success' | 'error'
 
-function QueryForm({ plan, onPlanChange }: { plan: string; onPlanChange: (plan: string) => void }) {
+function QueryForm({ plans, plan, onPlanChange }: { plans: PublicMembershipPlan[]; plan: string; onPlanChange: (plan: string) => void }) {
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' })
   const [state, setState] = useState<SubmitState>('idle')
   const [error, setError] = useState('')
@@ -547,7 +613,8 @@ function QueryForm({ plan, onPlanChange }: { plan: string; onPlanChange: (plan: 
           <label>Email<input type="email" autoComplete="email" value={form.email} onChange={(event) => update('email', event.target.value)} placeholder="you@example.com" /></label>
           <label>Interested plan
             <select value={plan} onChange={(event) => onPlanChange(event.target.value)}>
-              {planCatalog.map((item) => <option key={item.name}>{item.name}</option>)}
+            {plans.length === 0 && <option value="General enquiry">General enquiry</option>}
+            {plans.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
             </select>
           </label>
         </div>

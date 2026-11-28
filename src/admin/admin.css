@@ -849,25 +849,6 @@ kbd {
 
 .twin-hint { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: center; }
 
-.twin-label {
-  backdrop-filter: blur(8px);
-  background: rgba(7, 9, 10, 0.75);
-  border: 1px solid rgba(215, 255, 95, 0.3);
-  border-radius: 8px;
-  color: #fff;
-  display: grid;
-  font-family: var(--sans);
-  font-size: 11px;
-  padding: 4px 8px;
-  pointer-events: none;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.twin-label strong { font-size: 11px; }
-.twin-label span { color: var(--volt); font-family: var(--mono); font-size: 10px; }
-.twin-gate { color: var(--volt); font-weight: 700; }
-
 .twin-fallback {
   display: grid;
   gap: 8px;

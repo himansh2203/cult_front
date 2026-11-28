@@ -159,3 +159,16 @@ export const workspaceApi = {
 export async function submitQuery(form: Record<string, string>) {
   return apiFetch<{ delivered: boolean }>('/api/v1/contact/query', { method: 'POST', body: JSON.stringify(form) })
 }
+
+export type PublicMembershipPlan = {
+  id: string
+  name: string
+  days: number
+  price: number
+  window: string
+  perks: string
+}
+
+export function loadPublicPlans() {
+  return apiFetch<PublicMembershipPlan[]>('/api/v1/public/plans', { cache: 'no-store' })
+}
