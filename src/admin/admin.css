@@ -1487,7 +1487,7 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .admin, .admin.is-collapsed { --sidebar-w: 270px; grid-template-columns: 1fr; }
+  .admin, .admin.is-collapsed { --sidebar-w: 270px; grid-template-columns: minmax(0, 1fr); }
   .sidebar { left: 0; position: fixed; top: 0; transform: translateX(-105%); transition: transform 0.35s var(--ease-out); width: var(--sidebar-w); }
   .admin.nav-open .sidebar { transform: none; }
   .admin.nav-open .nav-scrim { background: rgba(0, 0, 0, 0.5); border: 0; display: block; inset: 0; position: fixed; z-index: 25; }
@@ -1497,26 +1497,88 @@ kbd {
   .mobile-only { display: inline-grid; }
   .crumbs { display: none; }
   .scan-btn span { display: none; }
-  .dash-hero { grid-template-columns: 1fr; }
+  .dash-hero { grid-template-columns: minmax(0, 1fr); }
   .dash-ring { justify-self: center; }
   .dash-grid { grid-template-columns: 1fr; }
   .span-2, .span-3 { grid-column: auto; }
-  .tools-grid { grid-template-columns: 1fr; }
-  .auth { grid-template-columns: 1fr; }
+  .tools-grid { grid-template-columns: minmax(0, 1fr); }
+  .auth { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .auth-panel,
+  .auth-card { min-width: 0; }
   .auth-visual { display: none; }
-  .enroll-body { grid-template-columns: 1fr; }
+  .enroll-body { grid-template-columns: minmax(0, 1fr); }
   .enroll-visual { max-width: 240px; margin: 0 auto; width: 100%; }
 }
 
 @media (max-width: 600px) {
   .kpi-grid { grid-template-columns: 1fr; }
-  .form-grid { grid-template-columns: 1fr; }
-  .donut { grid-template-columns: 1fr; justify-items: center; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .donut { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .donut-chart { max-width: 180px; }
+  .icon-btn { height: 40px; width: 40px; }
+  .nav-group button { height: 44px; }
   .search-trigger span, .search-trigger kbd { display: none; }
-  .search-trigger { width: auto; }
+  .search-trigger { flex: 0 1 auto; min-width: 0; width: auto; }
+  .topbar { gap: 8px; padding-inline: 12px; }
+  .topbar-actions { flex: 0 0 auto; gap: 6px; }
+  .scan-btn { padding-inline: 8px; }
+  .notif-panel { max-height: calc(100svh - 100px); max-width: calc(100vw - 24px); overflow-y: auto; }
+  .table-tools .search { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .table-tools .chips { width: 100%; }
+  .search input { font-size: 16px; }
+  .search button { min-height: 36px; min-width: 36px; place-items: center; }
+  .bulk-bar { flex-wrap: wrap; }
+  .table-foot { flex-wrap: wrap; gap: 8px; }
+  .pager { margin-left: auto; }
+  .form-actions { flex-wrap: wrap; }
+  .table-scroll { overscroll-behavior-x: contain; }
   .audit-list li { grid-template-columns: 12px minmax(0, 1fr); }
   .audit-list li .pill, .audit-list li time { display: none; }
+}
+
+@media (max-width: 480px) {
+  .page { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .card { padding: 16px; }
+  .table-card { padding: 0; }
+  .card-head,
+  .card-actions { flex-wrap: wrap; }
+
+  .modal-backdrop {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    place-items: start center;
+  }
+
+  .modal {
+    border-radius: 16px;
+    max-height: calc(100svh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+  }
+
+  .form-actions .btn { flex: 1 1 auto; }
+  .drawer { padding: 20px 16px; }
+  .drawer-actions { flex-wrap: wrap; }
+  .drawer-stats { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .drawer-stats div { min-width: 0; padding: 8px; }
+  .drawer-stats strong { font-size: clamp(14px, 5vw, 18px); }
+  .drawer-stats span,
+  .drawer-dl dt,
+  .drawer-dl dd { overflow-wrap: anywhere; }
+  .drawer-dl { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .mini-list li { column-gap: 4px; grid-template-columns: minmax(0, 1fr) repeat(3, auto); }
+  .stepper { gap: 4px; }
+  .stepper li { font-size: 11px; gap: 4px; min-width: 0; }
+  .stepper li span { flex: 0 0 24px; }
+  .auth-panel { padding: 72px 16px 24px; }
+  .auth-back { left: 16px; top: 18px; }
+  .auth-card h1 { font-size: clamp(30px, 10vw, 40px); }
+  .auth-form,
+  .auth-form label,
+  .auth-input { min-width: 0; width: 100%; }
+  .auth-input input { font-size: 16px; width: 0; }
+  .auth-eye { min-height: 36px; min-width: 36px; place-items: center; }
+  .drawer-contact a { min-height: 40px; }
 }
 
 @media print {
